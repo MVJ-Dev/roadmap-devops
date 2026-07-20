@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevOps / Cloud Engineer — Roadmap</title>
+<style>
+  :root {
+    --bg: #0D1420; --panel: #111A28; --border: #1E2A3C; --border2: #2A3B52;
+    --text: #E6EDF3; --muted: #8B98A9; --dim: #5A6B80;
+    --green: #3DDC84; --green-dark: #234634; --amber: #F5B841;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    padding: 32px 16px 64px;
+  }
+  .container { max-width: 860px; margin: 0 auto; }
+  .mono { font-family: ui-monospace, 'Cascadia Code', 'JetBrains Mono', monospace; }
+  .eyebrow { font-family: ui-monospace, monospace; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--green); margin: 0 0 8px; }
+  h1 { font-size: clamp(28px, 5vw, 42px); font-weight: 700; margin: 0; letter-spacing: -0.5px; }
+  h1 span { color: var(--green); }
+  .subtitle { color: var(--muted); font-size: 15px; line-height: 1.6; max-width: 640px; margin-top: 10px; }
+
+  .pipeline-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 28px; }
+  .pipeline-header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; color: var(--muted); font-size: 13px; }
+  .pipeline-track { display: flex; align-items: center; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
+  .node { width: 32px; height: 32px; min-width: 32px; border-radius: 50%; border: 2px solid; font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--border2); }
+  .node.active { animation: pulse 2s infinite; }
+  .connector { flex: 1; height: 2px; background: var(--border2); margin: 0 4px; }
+  .bar-outer { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .bar-inner { height: 100%; background: linear-gradient(90deg, var(--green), #2BB673); border-radius: 3px; transition: width .5s ease; }
+
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; overflow: hidden; border-left: 3px solid var(--border2); transition: border-color .2s; }
+  .card:hover { border-color: var(--border2); }
+  .card-head { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 20px; background: none; border: none; cursor: pointer; text-align: left; color: inherit; font-family: inherit; }
+  .card-head-left { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .phase-name { font-size: 17px; font-weight: 600; margin: 0; }
+  .area-tag { font-size: 11px; color: var(--muted); border: 1px solid var(--border2); border-radius: 20px; padding: 2px 10px; letter-spacing: 0.5px; }
+  .card-head-right { display: flex; align-items: center; gap: 14px; }
+  .chevron { color: var(--muted); display: inline-block; transition: transform .2s; }
+  .card-body { padding: 0 20px 20px; border-top: 1px solid var(--border); display: none; }
+  .card.open .card-body { display: block; }
+  .card.open .chevron { transform: rotate(90deg); }
+  .goal { color: #C9D4E0; font-size: 14px; line-height: 1.6; margin: 16px 0 4px; }
+  .section-label { font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin: 22px 0 10px; }
+  .topic-row { display: flex; align-items: flex-start; gap: 12px; padding: 9px 10px; border-radius: 6px; cursor: pointer; transition: background .15s; }
+  .topic-row:hover { background: #16202F; }
+  .topic-row input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--green); cursor: pointer; flex-shrink: 0; }
+  .topic-text { font-size: 14px; line-height: 1.5; color: #C9D4E0; }
+  .topic-text.done { color: var(--dim); text-decoration: line-through; }
+  .resource { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-size: 14px; transition: border-color .15s; margin-bottom: 8px; }
+  .resource:hover { border-color: var(--green); }
+  .res-type { font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--green); border: 1px solid var(--green-dark); border-radius: 4px; padding: 3px 8px; white-space: nowrap; }
+  .res-name { color: var(--text); }
+  .deliverable { margin-top: 22px; padding: 14px 16px; background: #0F1A15; border: 1px solid var(--green-dark); border-radius: 8px; }
+  .deliverable-label { font-family: ui-monospace, monospace; color: var(--green); font-size: 11px; letter-spacing: 1px; }
+  .deliverable p { margin: 6px 0 0; color: #C9D4E0; line-height: 1.5; }
+
+  footer { margin-top: 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 20px; }
+  footer p { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 0; max-width: 560px; }
+  .reset-btn { background: none; border: 1px solid var(--border2); color: var(--muted); border-radius: 6px; padding: 7px 14px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .reset-confirm { display: none; gap: 8px; align-items: center; }
+  .reset-confirm.show { display: flex; }
+  .reset-btn.danger { border-color: #E5534B; color: #E5534B; }
+
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header style="margin-bottom:28px;">
+    <p class="eyebrow">ruta de aprendizaje · desde cero</p>
+    <h1>DevOps <span>/</span> Cloud Engineer</h1>
+    <p class="subtitle">11 etapas encadenadas como un pipeline. Cada etapa desbloquea la siguiente con una práctica obligatoria hecha por ti, no solo videos vistos. Bloque de estudio: fines de semana.</p>
+  </header>
+
+  <section class="pipeline-panel">
+    <div class="pipeline-header">
+      <span class="mono">pipeline · progreso general</span>
+      <span class="mono" id="global-stat">0/0 temas · 0%</span>
+    </div>
+    <div class="pipeline-track" id="pipeline-track"></div>
+    <div class="bar-outer"><div class="bar-inner" id="global-bar" style="width:0%"></div></div>
+  </section>
+
+  <main id="phases-container"></main>
+
+  <footer>
+    <p>Regla anti-abandono: si una etapa se estanca más de 2 fines de semana sobre lo estimado, cambia el recurso, no el tema. Y mientras haya certificación AWS en preparación activa, este roadmap queda en pausa.</p>
+    <div>
+      <button class="reset-btn" id="reset-btn">Reiniciar progreso</button>
+      <div class="reset-confirm" id="reset-confirm">
+        <span style="color:var(--amber);font-size:13px;">¿Borrar todo el progreso?</span>
+        <button class="reset-btn danger" id="confirm-yes">Sí, borrar</button>
+        <button class="reset-btn" id="confirm-no">Cancelar</button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+const PHASES = [
+  { id:"linux", stage:"S1", name:"Linux desde cero", area:"Fundamentos", weeks:3,
+    goal:"Manejar la terminal con soltura: navegación, permisos, procesos y manipulación de texto. Todo en DevOps corre sobre Linux.",
+    topics:[
+      {id:"linux-term",label:"Terminal: navegación, rutas, manejo de archivos (cd, ls, cp, mv, rm, find)"},
+      {id:"linux-perm",label:"Usuarios, grupos y permisos (chmod, chown, sudo)"},
+      {id:"linux-proc",label:"Procesos y monitoreo (ps, top, htop, kill, systemctl)"},
+      {id:"linux-text",label:"Manipulación de texto (cat, grep, sed, awk, pipes y redirecciones)"},
+      {id:"linux-pkg",label:"Gestión de paquetes (apt) y estructura del filesystem"},
+      {id:"linux-bandit",label:"Completar niveles 0 a 15 de OverTheWire Bandit"},
+    ],
+    resources:[
+      {type:"Curso interactivo",name:"Linux Journey — gratis, lecciones cortas",url:"https://linuxjourney.com"},
+      {type:"Video",name:"Linux for Beginners — NetworkChuck (YouTube)",url:"https://www.youtube.com/watch?v=ROjZy1WbCIA"},
+      {type:"Libro gratis",name:"The Linux Command Line — William Shotts (PDF)",url:"https://linuxcommand.org/tlcl.php"},
+      {type:"Práctica",name:"OverTheWire: Bandit — wargame de terminal por niveles",url:"https://overthewire.org/wargames/bandit/"},
+      {type:"Tu curso",name:"Imran Teli: sección Linux (ya lo tienes comprado, úsala como refuerzo)",url:"https://www.udemy.com"},
+    ],
+    deliverable:"Pasar 2 semanas haciendo toda tu gestión de archivos solo por terminal + Bandit hasta el nivel 15." },
+  { id:"bash", stage:"S2", name:"Scripting con Bash", area:"Fundamentos", weeks:2,
+    goal:"Automatizar tareas repetitivas escribiendo tus primeros scripts. Es el pegamento de todo DevOps.",
+    topics:[
+      {id:"bash-vars",label:"Variables, argumentos ($1, $@) y variables de entorno"},
+      {id:"bash-flow",label:"Condicionales (if) y bucles (for, while)"},
+      {id:"bash-func",label:"Funciones y códigos de salida (exit codes)"},
+      {id:"bash-script",label:"Escribir un script propio de respaldo de archivos con fecha"},
+    ],
+    resources:[
+      {type:"Video",name:"Bash Scripting Tutorial — freeCodeCamp (YouTube)",url:"https://www.youtube.com/watch?v=tK9Oc6AEnR4"},
+      {type:"Curso interactivo",name:"LearnShell — ejercicios en el navegador",url:"https://www.learnshell.org"},
+      {type:"Referencia",name:"Bash Guide — Greg's Wiki (la referencia clásica)",url:"https://mywiki.wooledge.org/BashGuide"},
+    ],
+    deliverable:"Un script tuyo que respalde una carpeta a un .tar.gz con la fecha en el nombre y borre respaldos de más de 7 días." },
+  { id:"redes", stage:"S3", name:"Redes y protocolos", area:"Fundamentos", weeks:1,
+    goal:"Entender qué pasa cuando escribes una URL y presionas Enter. Sin esto, cloud y Kubernetes son magia negra.",
+    topics:[
+      {id:"net-osi",label:"Modelo OSI y TCP/IP (capas, qué vive en cada una)"},
+      {id:"net-dns",label:"DNS: cómo un nombre se convierte en IP"},
+      {id:"net-http",label:"HTTP/HTTPS, SSL/TLS y certificados"},
+      {id:"net-ssh",label:"SSH: llaves públicas/privadas, conectarse a un servidor"},
+      {id:"net-ports",label:"IPs, puertos, subredes y firewalls básicos"},
+    ],
+    resources:[
+      {type:"Video",name:"Networking Fundamentals — PowerCert (serie animada)",url:"https://www.youtube.com/playlist?list=PLIhvC56v63IJVXv0GJcl9vO5Z6znCDQGV"},
+      {type:"Video",name:"Practical Networking — serie OSI/TCP explicada",url:"https://www.youtube.com/c/PracticalNetworking"},
+      {type:"Práctica",name:"Subnetting Practice — ejercicios interactivos",url:"https://subnettingpractice.com"},
+    ],
+    deliverable:"Explicar con tus palabras, paso a paso, qué ocurre desde que escribes una URL hasta que carga la página." },
+  { id:"git", stage:"S4", name:"Git y control de versiones", area:"Fundamentos", weeks:2,
+    goal:"Commits, ramas, merges y el flujo de GitHub. La base de todo CI/CD y GitOps que viene después.",
+    topics:[
+      {id:"git-basics",label:"init, add, commit, log: el ciclo básico"},
+      {id:"git-branch",label:"Ramas: crear, cambiar, mergear"},
+      {id:"git-conflict",label:"Resolver un conflicto de merge a propósito"},
+      {id:"git-remote",label:"Remotos: push, pull, clone con GitHub"},
+      {id:"git-pr",label:"Pull Requests: abrir, revisar y mergear 3 PRs propios"},
+    ],
+    resources:[
+      {type:"Curso interactivo",name:"Learn Git Branching — visual, el que la gente sí termina",url:"https://learngitbranching.js.org"},
+      {type:"Video",name:"Git and GitHub for Beginners — freeCodeCamp (~1h)",url:"https://www.youtube.com/watch?v=RGOj5yH7evk"},
+      {type:"Práctica oficial",name:"GitHub Skills — cursos interactivos dentro de GitHub",url:"https://skills.github.com"},
+    ],
+    deliverable:"Repo propio en GitHub con ramas feature/, 5+ commits, 3 PRs mergeados y 1 conflicto resuelto por ti." },
+  { id:"docker", stage:"S5", name:"Docker y contenedores", area:"Contenedores", weeks:2,
+    goal:"Empaquetar una aplicación con todo lo que necesita para correr igual en cualquier máquina.",
+    topics:[
+      {id:"dk-concept",label:"Contenedor vs imagen vs máquina virtual"},
+      {id:"dk-cli",label:"docker run, ps, logs, exec, stop, rm"},
+      {id:"dk-file",label:"Escribir un Dockerfile propio desde cero"},
+      {id:"dk-vol",label:"Volúmenes y redes entre contenedores"},
+      {id:"dk-compose",label:"docker compose: levantar app + base de datos juntas"},
+      {id:"dk-hub",label:"Publicar tu imagen en Docker Hub"},
+    ],
+    resources:[
+      {type:"Video",name:"Docker Tutorial for Beginners — TechWorld with Nana (~3h)",url:"https://www.youtube.com/watch?v=3c-iBn73dDE"},
+      {type:"Sandbox gratis",name:"Play with Docker — práctica en el navegador sin instalar",url:"https://labs.play-with-docker.com"},
+      {type:"Libro",name:"Docker Deep Dive — Nigel Poulton",url:"https://www.amazon.com/dp/B07P3HXFLB"},
+      {type:"Tu curso",name:"Imran Teli: sección Docker (refuerzo con el proyecto Vprofile)",url:"https://www.udemy.com"},
+    ],
+    deliverable:"Un 'hello world' en Flask (10 líneas) escrito por ti, con Dockerfile propio, corriendo local y publicado en tu Docker Hub." },
+  { id:"aws", stage:"S6", name:"Cloud con AWS", area:"Cloud", weeks:3,
+    goal:"Los servicios base de AWS operados por ti mismo, no solo en diagramas de preventa: cuenta propia, consola y CLI.",
+    topics:[
+      {id:"aws-iam",label:"IAM: usuarios, roles, políticas, MFA en tu cuenta propia"},
+      {id:"aws-ec2",label:"EC2: lanzar una instancia, conectarse por SSH, security groups"},
+      {id:"aws-s3",label:"S3: buckets, políticas, hosting estático"},
+      {id:"aws-vpc",label:"VPC básico: subredes públicas/privadas, internet gateway"},
+      {id:"aws-cli",label:"AWS CLI configurado y usado para todo lo anterior"},
+      {id:"aws-cost",label:"Free tier, budgets y alarmas de costo (antes de crear nada)"},
+    ],
+    resources:[
+      {type:"Curso oficial",name:"AWS Skill Builder — Cloud Essentials (gratis)",url:"https://skillbuilder.aws"},
+      {type:"Video",name:"AWS Basics for Beginners — freeCodeCamp",url:"https://www.youtube.com/watch?v=ulprqHHWlng"},
+      {type:"Ya en curso",name:"Tu preparación DVA-C02 cubre gran parte de esta fase",url:"https://aws.amazon.com/certification/certified-developer-associate/"},
+    ],
+    deliverable:"Cuenta AWS propia con alarma de presupuesto, una web estática en S3 y una EC2 a la que entras por SSH con llaves." },
+  { id:"terraform", stage:"S7", name:"Terraform (IaC)", area:"Infraestructura como código", weeks:3,
+    goal:"Definir infraestructura en archivos versionados en Git, no en clicks de consola.",
+    topics:[
+      {id:"tf-hcl",label:"Sintaxis HCL: providers, resources, terraform init/plan/apply"},
+      {id:"tf-state",label:"El state: qué es, por qué importa, dónde guardarlo"},
+      {id:"tf-vars",label:"Variables, outputs y data sources"},
+      {id:"tf-mod",label:"Módulos: reutilizar código de infraestructura"},
+      {id:"tf-destroy",label:"terraform destroy y disciplina de limpieza de recursos"},
+    ],
+    resources:[
+      {type:"Curso oficial",name:"HashiCorp Terraform Tutorials",url:"https://developer.hashicorp.com/terraform/tutorials"},
+      {type:"Video",name:"Terraform Course — freeCodeCamp x TechWorld with Nana (~3h)",url:"https://www.youtube.com/watch?v=SLB_c_ayRMo"},
+      {type:"Libro",name:"Terraform: Up & Running — Yevgeniy Brikman",url:"https://www.terraformupandrunning.com"},
+      {type:"Tu curso",name:"Imran Teli: sección Terraform",url:"https://www.udemy.com"},
+    ],
+    deliverable:"Un .tf escrito por ti que crea bucket S3 con versionado + EC2 mínima, aplicado, verificado y destruido." },
+  { id:"cicd", stage:"S8", name:"CI/CD", area:"Automatización", weeks:2,
+    goal:"Que cada push a tu repo dispare build, tests y construcción de imagen automáticamente.",
+    topics:[
+      {id:"ci-concept",label:"Qué es CI, qué es CD, y por qué existen"},
+      {id:"ci-yml",label:"Anatomía de un workflow de GitHub Actions (triggers, jobs, steps)"},
+      {id:"ci-test",label:"Pipeline que corre tests en cada push"},
+      {id:"ci-docker",label:"Pipeline que construye y publica tu imagen Docker"},
+      {id:"ci-jenkins",label:"Jenkins: conceptos y un pipeline básico (visión general)"},
+    ],
+    resources:[
+      {type:"Práctica oficial",name:"GitHub Skills: Hello GitHub Actions",url:"https://skills.github.com"},
+      {type:"Video",name:"GitHub Actions Tutorial — TechWorld with Nana",url:"https://www.youtube.com/watch?v=R8_veQiYBjI"},
+      {type:"Tu curso",name:"Imran Teli: secciones Jenkins y CI/CD (Vprofile)",url:"https://www.udemy.com"},
+    ],
+    deliverable:"Tu repo de la fase Git con un workflow que en cada push corre un test y construye la imagen Docker de la fase 5." },
+  { id:"k8s", stage:"S9", name:"Kubernetes", area:"Orquestación", weeks:4,
+    goal:"Desplegar y operar contenedores en un clúster: la herramienta central del DevOps moderno.",
+    topics:[
+      {id:"k8-arch",label:"Arquitectura: nodos, control plane, kubelet"},
+      {id:"k8-pods",label:"Pods, ReplicaSets y Deployments"},
+      {id:"k8-svc",label:"Services e Ingress: exponer aplicaciones"},
+      {id:"k8-kubectl",label:"kubectl: get, describe, logs, apply, delete"},
+      {id:"k8-config",label:"ConfigMaps y Secrets"},
+      {id:"k8-deploy",label:"Desplegar tu imagen de la fase Docker con 2 réplicas"},
+      {id:"k8-ops",label:"Escalar y actualizar sin downtime (rolling update)"},
+    ],
+    resources:[
+      {type:"Curso gratis",name:"Kubernetes for the Absolute Beginners — KodeCloud",url:"https://kodekloud.com/courses/kubernetes-for-the-absolute-beginners-hands-on"},
+      {type:"Video",name:"Kubernetes Tutorial — TechWorld with Nana (~4h)",url:"https://www.youtube.com/watch?v=X48VuDVv0do"},
+      {type:"Sandbox gratis",name:"Killercoda — escenarios K8s en el navegador",url:"https://killercoda.com/kubernetes"},
+      {type:"Tu curso",name:"Imran Teli: sección Kubernetes",url:"https://www.udemy.com"},
+    ],
+    deliverable:"Tu app en Minikube o Killercoda: Deployment con 2 réplicas + Service, escalada a 4 y actualizada sin caerse." },
+  { id:"obs", stage:"S10", name:"Observabilidad", area:"Monitoreo", weeks:2,
+    goal:"Saber qué pasa dentro de un sistema en vivo: métricas, dashboards y alertas.",
+    topics:[
+      {id:"obs-metrics",label:"Métricas vs logs vs trazas: qué mide cada cosa"},
+      {id:"obs-prom",label:"Prometheus: instalación con Helm y scraping básico"},
+      {id:"obs-promql",label:"PromQL: consultas básicas (rate, sum, avg)"},
+      {id:"obs-grafana",label:"Grafana: armar un dashboard propio de CPU y memoria"},
+      {id:"obs-alert",label:"Una alerta básica configurada"},
+    ],
+    resources:[
+      {type:"Video",name:"Prometheus & Grafana — TechWorld with Nana",url:"https://www.youtube.com/watch?v=h4Sl21AKiDg"},
+      {type:"Docs oficiales",name:"Prometheus: Getting Started",url:"https://prometheus.io/docs/prometheus/latest/getting_started/"},
+    ],
+    deliverable:"Prometheus + Grafana sobre tu clúster de la fase 9, con dashboard propio mostrando CPU/memoria de tu app." },
+  { id:"gitops", stage:"S11", name:"GitOps con ArgoCD", area:"Entrega continua", weeks:2,
+    goal:"El estado del clúster se controla desde Git: el cierre del ciclo completo DevOps.",
+    topics:[
+      {id:"go-concept",label:"Qué es GitOps y en qué se diferencia de CI/CD clásico"},
+      {id:"go-install",label:"Instalar ArgoCD en tu clúster"},
+      {id:"go-app",label:"Conectar tu repo y desplegar una Application"},
+      {id:"go-sync",label:"Sync automático: push a Git → cambio en el clúster"},
+    ],
+    resources:[
+      {type:"Video",name:"ArgoCD Tutorial — TechWorld with Nana",url:"https://www.youtube.com/watch?v=MeU5_k9ssrs"},
+      {type:"Docs oficiales",name:"ArgoCD: Getting Started",url:"https://argo-cd.readthedocs.io/en/stable/getting_started/"},
+    ],
+    deliverable:"ArgoCD desplegando tu app automáticamente cada vez que cambias el manifiesto en Git. Ciclo completo cerrado." },
+];
+
+const STORAGE_KEY = "devops-roadmap-progress";
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch(e) { progress = {}; }
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); }
+  catch(e) { console.warn("No se pudo guardar en localStorage", e); }
+}
+
+function phaseStats(ph) {
+  const done = ph.topics.filter(t => progress[t.id]).length;
+  return { done, total: ph.topics.length, pct: Math.round((done/ph.topics.length)*100) };
+}
+
+function statusOf(ph) {
+  const s = phaseStats(ph);
+  if (s.pct === 100) return "done";
+  if (s.done > 0) return "active";
+  return "pending";
+}
+
+function render() {
+  // pipeline nodes
+  const track = document.getElementById("pipeline-track");
+  track.innerHTML = "";
+  PHASES.forEach((ph, i) => {
+    const st = statusOf(ph);
+    const wrap = document.createElement("div");
+    wrap.style.display = "flex"; wrap.style.alignItems = "center";
+    wrap.style.flex = i < PHASES.length - 1 ? "1" : "none";
+
+    const node = document.createElement("button");
+    node.className = "node" + (st === "active" ? " active" : "");
+    node.title = ph.name;
+    node.textContent = st === "done" ? "✓" : (i+1);
+    if (st === "done") { node.style.background = "#3DDC84"; node.style.borderColor = "#3DDC84"; node.style.color = "#0D1420"; }
+    else if (st === "active") { node.style.borderColor = "#F5B841"; node.style.color = "#F5B841"; }
+    else { node.style.borderColor = "#2A3B52"; node.style.color = "#2A3B52"; }
+    node.onclick = () => togglePhase(ph.id);
+    wrap.appendChild(node);
+
+    if (i < PHASES.length - 1) {
+      const conn = document.createElement("div");
+      conn.className = "connector";
+      conn.style.background = st === "done" ? "#3DDC84" : "#2A3B52";
+      wrap.appendChild(conn);
+    }
+    track.appendChild(wrap);
+  });
+
+  // global stats
+  const totalTopics = PHASES.reduce((a,p)=>a+p.topics.length,0);
+  const totalDone = Object.keys(progress).length;
+  const totalPct = totalTopics ? Math.round((totalDone/totalTopics)*100) : 0;
+  document.getElementById("global-stat").textContent = `${totalDone}/${totalTopics} temas · ${totalPct}%`;
+  document.getElementById("global-bar").style.width = totalPct + "%";
+
+  // phase cards
+  const container = document.getElementById("phases-container");
+  container.innerHTML = "";
+  PHASES.forEach(ph => {
+    const s = phaseStats(ph);
+    const st = statusOf(ph);
+    const accent = st === "done" ? "#3DDC84" : st === "active" ? "#F5B841" : "#3D4C63";
+    const isOpen = openPhaseId === ph.id;
+
+    const card = document.createElement("article");
+    card.className = "card" + (isOpen ? " open" : "");
+    card.style.borderLeftColor = accent;
+
+    card.innerHTML = `
+      <button class="card-head" data-phase="${ph.id}">
+        <div class="card-head-left">
+          <span class="mono" style="color:${accent}">${ph.stage}</span>
+          <h2 class="phase-name">${ph.name}</h2>
+          <span class="area-tag">${ph.area}</span>
+        </div>
+        <div class="card-head-right">
+          <span class="mono" style="font-size:12px;color:var(--muted)">${ph.weeks} ${ph.weeks===1?'semana':'semanas'} · ${s.done}/${s.total}</span>
+          <span class="mono" style="color:${accent};width:42px;text-align:right;display:inline-block">${s.pct}%</span>
+          <span class="chevron">›</span>
+        </div>
+      </button>
+      <div class="card-body">
+        <p class="goal">${ph.goal}</p>
+        <h3 class="section-label">temas — marca lo que domines</h3>
+        <div>
+          ${ph.topics.map(t => `
+            <label class="topic-row">
+              <input type="checkbox" data-topic="${t.id}" ${progress[t.id] ? "checked" : ""}>
+              <span class="topic-text ${progress[t.id] ? 'done' : ''}">${t.label}</span>
+            </label>`).join("")}
+        </div>
+        <h3 class="section-label">recursos</h3>
+        <div>
+          ${ph.resources.map(r => `
+            <a class="resource" href="${r.url}" target="_blank" rel="noopener noreferrer">
+              <span class="res-type">${r.type}</span>
+              <span class="res-name">${r.name}</span>
+            </a>`).join("")}
+        </div>
+        <div class="deliverable">
+          <span class="deliverable-label">PRÁCTICA OBLIGATORIA</span>
+          <p>${ph.deliverable}</p>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  // wire events
+  container.querySelectorAll(".card-head").forEach(btn => {
+    btn.addEventListener("click", () => togglePhase(btn.dataset.phase));
+  });
+  container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener("change", () => toggleTopic(cb.dataset.topic));
+  });
+}
+
+let openPhaseId = null;
+function togglePhase(id) {
+  openPhaseId = openPhaseId === id ? null : id;
+  render();
+}
+function toggleTopic(topicId) {
+  if (progress[topicId]) delete progress[topicId];
+  else progress[topicId] = true;
+  save();
+  render();
+}
+
+document.getElementById("reset-btn").addEventListener("click", () => {
+  document.getElementById("reset-confirm").classList.add("show");
+});
+document.getElementById("confirm-no").addEventListener("click", () => {
+  document.getElementById("reset-confirm").classList.remove("show");
+});
+document.getElementById("confirm-yes").addEventListener("click", () => {
+  progress = {};
+  save();
+  document.getElementById("reset-confirm").classList.remove("show");
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
