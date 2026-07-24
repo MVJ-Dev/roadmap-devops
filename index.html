@@ -74,7 +74,7 @@
   <header style="margin-bottom:28px;">
     <p class="eyebrow">ruta de aprendizaje · desde cero</p>
     <h1>DevOps <span>/</span> Cloud Engineer</h1>
-    <p class="subtitle">15 etapas encadenadas como un pipeline. Cada etapa desbloquea la siguiente con una práctica obligatoria hecha por ti, no solo videos vistos. Bloque de estudio: fines de semana.</p>
+    <p class="subtitle">16 etapas encadenadas como un pipeline. Cada etapa desbloquea la siguiente con una práctica obligatoria hecha por ti, no solo videos vistos. Bloque de estudio: fines de semana. La etapa S0 (certificacion AWS) se resuelve primero; al aprobar, se desbloquea el track DevOps.</p>
   </header>
 
   <section class="pipeline-panel">
@@ -89,7 +89,7 @@
   <main id="phases-container"></main>
 
   <footer>
-    <p>Regla anti-abandono: si una etapa se estanca más de 2 fines de semana sobre lo estimado, cambia el recurso, no el tema. Y mientras haya certificación AWS en preparación activa, este roadmap queda en pausa.</p>
+    <p>Regla anti-abandono: si una etapa se estanca mas de 2 fines de semana sobre lo estimado, cambia el recurso, no el tema. La etapa S0 (DVA-C02) es prerrequisito: al aprobarla se desbloquea el track DevOps completo (S1-S15).</p>
     <div>
       <button class="reset-btn" id="reset-btn">Reiniciar progreso</button>
       <div class="reset-confirm" id="reset-confirm">
@@ -103,6 +103,39 @@
 
 <script>
 const PHASES = [
+  { id:"dva-c02", stage:"S0", name:"AWS Developer Associate (DVA-C02)", area:"Certificacion AWS", weeks:6,
+    goal:"Aprobar la certificacion AWS Certified Developer Associate. Es la prioridad actual: mientras esta cert este activa, el roadmap DevOps queda en pausa. El examen valida tu capacidad de construir, desplegar, asegurar y debuggear aplicaciones en AWS. 65 preguntas, 130 min, 720/1000 para aprobar.",
+    topics:[
+      {id:"dva-d1-lambda",label:"Domain 1 (32%): Lambda a fondo - invocaciones sync/async, event sources, concurrency, layers, cold starts, environment variables, timeout y memoria"},
+      {id:"dva-d1-dynamo",label:"Domain 1: DynamoDB - partition/sort keys, GSI/LSI, capacity modes, Streams, TTL, conditional writes, BatchWrite vs TransactWrite, consistencia eventual vs strong"},
+      {id:"dva-d1-apigw",label:"Domain 1: API Gateway - REST vs HTTP APIs, proxy/non-proxy integration, stages, caching, throttling, CORS, usage plans y API keys"},
+      {id:"dva-d1-s3",label:"Domain 1: S3 - presigned URLs, event notifications, multipart upload, versionado, lifecycle, Transfer Acceleration, encryption (SSE-S3/KMS/C)"},
+      {id:"dva-d1-messaging",label:"Domain 1: SQS (Standard vs FIFO, visibility timeout, DLQ, long polling) + SNS (topics, fan-out) + EventBridge (event-driven patterns)"},
+      {id:"dva-d1-sdk",label:"Domain 1: AWS SDKs y CLI - credential resolution order (env vars, profile, instance role, Lambda execution role), retries, pagination"},
+      {id:"dva-d2-iam",label:"Domain 2 (26%): IAM - identity vs resource policies, policy evaluation (explicit deny gana), roles, cross-account, instance profiles, least privilege"},
+      {id:"dva-d2-cognito",label:"Domain 2: Cognito - User Pools (autenticacion) vs Identity Pools (autorizacion + credenciales temporales), cuando usar cada uno o ambos"},
+      {id:"dva-d2-secrets",label:"Domain 2: Secrets Manager (rotacion automatica) vs Parameter Store (SecureString + KMS), cuando usar cada uno"},
+      {id:"dva-d2-kms",label:"Domain 2: KMS - symmetric vs asymmetric, envelope encryption, integracion con S3/DynamoDB/EBS, encryption at rest vs in transit"},
+      {id:"dva-d3-cicd",label:"Domain 3 (24%): CodePipeline + CodeBuild + CodeDeploy - como se conectan, buildspec.yml, appspec.yml, deployment strategies (in-place, blue/green, canary, linear)"},
+      {id:"dva-d3-cfn",label:"Domain 3: CloudFormation - template anatomy (Resources, Parameters, Outputs, Mappings, Conditions), change sets, stack sets, drift detection"},
+      {id:"dva-d3-sam",label:"Domain 3: SAM - template simplificado para serverless, sam build/deploy/local, testing local de Lambda"},
+      {id:"dva-d3-eb",label:"Domain 3: Elastic Beanstalk - deployment policies (all at once, rolling, immutable, traffic splitting), .ebextensions, platform updates"},
+      {id:"dva-d4-cw",label:"Domain 4 (18%): CloudWatch - metricas custom, Logs Insights, metric filters, alarms, Application Insights, Contributor Insights"},
+      {id:"dva-d4-xray",label:"Domain 4: X-Ray - distributed tracing, SDK instrumentation, daemon/layer, service maps, identificar latencia entre servicios"},
+      {id:"dva-d4-perf",label:"Domain 4: Optimizacion - DynamoDB DAX, Lambda provisioned concurrency y right-sizing, API Gateway caching, CloudFront, hot partition avoidance"},
+      {id:"dva-practice",label:"Practice exams: completar minimo 4 simulacros completos (Tutorials Dojo), analizar cada respuesta incorrecta, repetir hasta score 80%+"},
+    ],
+    resources:[
+      {type:"Tu curso",name:"Stephane Maarek: Ultimate AWS Certified Developer Associate (DVA-C02)",url:"https://www.udemy.com/course/aws-certified-developer-associate-dva-c01/"},
+      {type:"Practice exams",name:"Tutorials Dojo: AWS Developer Associate Practice Exams",url:"https://portal.tutorialsdojo.com/courses/aws-certified-developer-associate-practice-exams/"},
+      {type:"Oficial",name:"AWS Exam Guide DVA-C02 (PDF con dominios y objetivos)",url:"https://d1.awsstatic.com/training-and-certification/docs-dev-associate/AWS-Certified-Developer-Associate_Exam-Guide_C02.pdf"},
+      {type:"Labs gratis",name:"AWS Skill Builder - Developer Learning Plan (labs oficiales)",url:"https://skillbuilder.aws"},
+      {type:"Hands-on",name:"Tutorial oficial: CRUD API con Lambda + API Gateway + DynamoDB",url:"https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-dynamo-db.html"},
+      {type:"Referencia",name:"AWS Well-Architected Labs (ejercicios guiados por pilar)",url:"https://www.wellarchitectedlabs.com"},
+      {type:"Cheat sheets",name:"Tutorials Dojo: AWS Cheat Sheets (resumen por servicio)",url:"https://tutorialsdojo.com/aws-cheat-sheets/"},
+    ],
+    deliverable:"Aprobar el examen DVA-C02 con 720+ y haber completado al menos 3 de estos proyectos practicos: (1) API serverless CRUD con SAM: Lambda + API Gateway + DynamoDB + Cognito auth, desplegada con sam deploy. (2) Pipeline CI/CD en AWS: repo en CodeCommit/GitHub -> CodeBuild (tests + build) -> CodeDeploy blue/green a EC2 o Lambda. (3) Event-driven app: S3 upload -> Lambda -> procesa archivo -> guarda en DynamoDB -> SNS notifica, con X-Ray habilitado para tracing. (4) Infra como codigo: CloudFormation stack que despliegue VPC + Lambda + API Gateway + DynamoDB con Secrets Manager para credenciales." },
+
   { id:"linux", stage:"S1", name:"Linux desde cero", area:"Fundamentos", weeks:3,
     goal:"Manejar la terminal con soltura: navegación, permisos, procesos, texto y red. Todo en DevOps corre sobre Linux, así que esta es la base innegociable.",
     topics:[
