@@ -423,6 +423,50 @@ const PHASES = [
       {type:"Guía",name:"The DevOps Handbook — Kim, Humble, Debois, Willis",url:"https://itrevolution.com/product/the-devops-handbook/"},
     ],
     deliverable:"Un proyecto end-to-end en tu GitHub que una todo: código -> CI/CD con seguridad -> Terraform -> Kubernetes/EKS -> ArgoCD -> observabilidad, documentado con README, diagrama y runbook. Esta es tu carta de presentación." },
+
+  { id:"genai-aws", stage:"S16", name:"GenAI en produccion (AWS)", area:"Inteligencia Artificial", weeks:4,
+    goal:"Tu diferenciador. Ya entiendes IA desde preventa (Bedrock, RAG, agentes); aqui aprendes a construirla y desplegarla de verdad sobre toda la base anterior. La combinacion plataforma + IA en produccion es el perfil mas escaso y mejor pagado del mercado 2026. La base no cambio (AWS, K8s, Terraform, CI/CD, observabilidad); esto es la capa que se agrega encima.",
+    topics:[
+      {id:"gai-serving",label:"Como se sirve un modelo: inferencia, latencia, throughput, batching. Tokens, context window y costo por request (ya lo manejas de las calculadoras)"},
+      {id:"gai-prompt",label:"Prompt engineering serio: structured output, function calling / tool use, few-shot, control de temperatura y limites"},
+      {id:"gai-rag",label:"RAG a fondo: chunking, embeddings, retrieval, re-ranking. Cuando RAG vs fine-tuning vs prompting"},
+      {id:"gai-vector",label:"Vector databases: que son y cuando usarlas (OpenSearch Serverless, pgvector en RDS, Pinecone). Indexado y busqueda semantica"},
+      {id:"gai-bedrock",label:"Amazon Bedrock a fondo: modelos disponibles, Knowledge Bases (RAG gestionado), Agents, Guardrails, model invocation logging"},
+      {id:"gai-agents",label:"Orquestacion de agentes: Step Functions, patrones (prompt chaining, HITL human-in-the-loop, routing), function calling contra sistemas reales"},
+      {id:"gai-deploy",label:"Desplegar un RAG serverless: API Gateway + Lambda + Bedrock + vector store, con IaC en Terraform y CI/CD (reusa S8 y S10)"},
+      {id:"gai-guardrails",label:"Guardrails, evaluacion y calidad: manejo de alucinaciones, fallback, validacion de outputs, filtrado de contenido"},
+      {id:"gai-gpu",label:"GPU en AWS (concepto): familias de instancia P/G, cuando se necesitan, costos, spot para batch. SageMaker (awareness de hosting/entrenamiento)"},
+    ],
+    resources:[
+      {type:"Curso oficial",name:"Coursera: AWS GenAI - RAG, AI Agents and Responsible AI",url:"https://www.coursera.org/learn/aws-genai-rag-ai-agents-responsible-ai"},
+      {type:"Curso oficial",name:"Coursera: AWS Generative AI and Foundation Models",url:"https://www.coursera.org/learn/aws-generative-ai-and-foundation-models"},
+      {type:"Labs",name:"AWS Skill Builder Premium (ya lo tienes): Cloud Quest Serverless + Builder Labs de Bedrock/SageMaker",url:"https://skillbuilder.aws"},
+      {type:"Hands-on",name:"AWS Workshop: Amazon Bedrock (RAG, Agents, Knowledge Bases)",url:"https://catalog.workshops.aws/building-with-amazon-bedrock/en-US"},
+      {type:"Docs oficiales",name:"Amazon Bedrock User Guide",url:"https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html"},
+      {type:"Referencia",name:"AWS Well-Architected: Generative AI Lens",url:"https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html"},
+    ],
+    deliverable:"Un RAG o agente propio desplegado en AWS: API Gateway + Lambda + Bedrock + vector store (OpenSearch o pgvector), definido 100% en Terraform, con su pipeline de CI/CD y Guardrails activos. Documentado con diagrama de arquitectura." },
+
+  { id:"mlops-llmops", stage:"S17", name:"MLOps / LLMOps", area:"Inteligencia Artificial", weeks:4,
+    goal:"Operar la IA en produccion: la capa que convierte un demo de IA en un sistema confiable y escalable. Es lo que el mercado agrega sobre la base tradicional (operar LLMs, RAG pipelines, GPU infra, vector DBs y flotas de agentes). Cierra tu perfil de IA Cloud/Platform Engineer y te distingue de un DevOps generalista.",
+    topics:[
+      {id:"mlo-versioning",label:"Versionar modelos, prompts y datasets: por que un prompt es codigo y debe versionarse. Registro de modelos"},
+      {id:"mlo-cicd",label:"CI/CD para modelos: re-deploy, rollback y canary de modelos/prompts (reusa las estrategias de S10). Evaluacion automatica antes de promover"},
+      {id:"mlo-eval",label:"Evaluacion continua: como medir calidad de respuestas, golden datasets, LLM-as-judge, deteccion de regresiones al cambiar modelo o prompt"},
+      {id:"mlo-monitor",label:"Observabilidad de IA (extiende S13): drift, calidad de respuestas, costo por request, latencia de inferencia, tasa de alucinacion/fallback, tokens consumidos"},
+      {id:"mlo-scale",label:"Escalar inferencia: autoscaling, spot para cargas batch, caching de respuestas, optimizacion de costo de inferencia (FinOps aplicado a IA)"},
+      {id:"mlo-security",label:"Seguridad y multi-tenancy en IA: aislar tenants, cifrado, control de acceso a prompts y knowledge base, prompt injection, PII en prompts/outputs"},
+      {id:"mlo-pipelines",label:"Pipelines de datos para IA: ingesta y actualizacion de la knowledge base, re-indexado de embeddings, frescura del conocimiento"},
+      {id:"mlo-agents-prod",label:"Operar agentes en produccion: idempotencia, manejo de fallos, timeouts, distributed locks, trazabilidad de decisiones del agente"},
+    ],
+    resources:[
+      {type:"Curso oficial",name:"Coursera: MLOps and LLMOps - Deploying and Scaling AI in Production (la joya para tu perfil)",url:"https://www.coursera.org/learn/mlops-and-llmops-deploying-and-scaling-ai-in-production"},
+      {type:"Curso",name:"Udemy: AI Engineer Production Track - Deploy LLMs and Agents at Scale (Bedrock, SageMaker, RAG, Agents, MCP)",url:"https://www.udemy.com/course/generative-and-agentic-ai-in-production/"},
+      {type:"Referencia",name:"Google: MLOps - Continuous delivery and automation pipelines in ML",url:"https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning"},
+      {type:"Docs oficiales",name:"Amazon SageMaker MLOps",url:"https://docs.aws.amazon.com/sagemaker/latest/dg/sagemaker-projects.html"},
+      {type:"Blog",name:"AWS Machine Learning Blog (patrones de GenAI en produccion)",url:"https://aws.amazon.com/blogs/machine-learning/"},
+    ],
+    deliverable:"Proyecto capstone de IA que una TODO el roadmap: el RAG/agente de S16 con versionado de prompts y modelos, pipeline de CI/CD con evaluacion automatica antes de promover, observabilidad especifica de IA (costo/latencia/calidad en un dashboard Grafana o CloudWatch) y guardrails. Este proyecto demuestra que sabes construir Y operar IA en produccion: tu carta de presentacion como IA Cloud/Platform Engineer." },
 ];
 
 const STORAGE_KEY = "devops-roadmap-progress";
