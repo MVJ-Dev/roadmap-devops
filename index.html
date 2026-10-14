@@ -50,6 +50,8 @@
   .topic-row input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--green); cursor: pointer; flex-shrink: 0; }
   .topic-text { font-size: 14px; line-height: 1.5; color: #C9D4E0; }
   .topic-text.done { color: var(--dim); text-decoration: line-through; }
+  .topic-text.dup { color: var(--dim); text-decoration: line-through; opacity: .7; }
+  .dup-tag { font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: .5px; color: var(--amber); border: 1px solid var(--amber); border-radius: 4px; padding: 1px 6px; margin-left: 6px; text-decoration: none; white-space: nowrap; }
   .resource { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-size: 14px; transition: border-color .15s; margin-bottom: 8px; }
   .resource:hover { border-color: var(--green); }
   .res-type { font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--green); border: 1px solid var(--green-dark); border-radius: 4px; padding: 3px 8px; white-space: nowrap; }
@@ -103,6 +105,47 @@
 
 <script>
 const PHASES = [
+  { id:"conceptos-ahora", stage:"★", name:"Conceptos a estudiar ahora", area:"Arquitecto Preventa", weeks:0,
+    goal:"Los conceptos vitales para TU rol actual de arquitecto de preventa: entender migraciones, infraestructura, codigo y agentes de IA de los clientes para levantar bien y disenar arquitecturas. No es formacion DevOps a futuro (eso son las fases S0-S17); es lo que necesitas manejar YA en cada caso. Los temas marcados 'ya en SX' se estudian a fondo en esa fase del roadmap; aqui solo se listan para que tengas el mapa completo del arquitecto. Fuente: Well-Architected + Agentic AI Lens (jun-2026) + patrones reales de clientes M&O.",
+    topics:[
+      {id:"ca-estado",label:"Estado: stateless vs stateful + idempotencia. Prerequisito del escalado horizontal; define si una app migrada escala o se cae. Reintentos sin duplicar (idempotency key)"},
+      {id:"ca-sync",label:"Sincrono vs asincrono + acoplamiento + timeouts por capa (CloudFront/ALB/API GW/Lambda, el mas corto manda). Colas desacoplan y absorben picos"},
+      {id:"ca-escalado",label:"Escalado horizontal vs vertical + limites de servicio (Lambda 15min, payloads, cuotas). Conectar un dato del cliente con un limite = pregunta quirurgica"},
+      {id:"ca-costo",label:"Costo como dimension de diseno: NAT por GB, data transfer inter-AZ/egress, pisos fijos (OpenSearch 2 OCU), contenedor 24/7 vs escala-a-cero, Graviton 15-20%. Modelar con numeros del cliente, no reglas fijas"},
+      {id:"ca-7rs",label:"Metodologia de migracion: las 7 Rs (Rehost/Replatform/Repurchase/Refactor/Retire/Retain/Relocate). Cada app lleva una R; la R define alcance, esfuerzo, HH y precio de la propuesta"},
+      {id:"ca-discovery",label:"Discovery y dimensionamiento: inventario real (CPU/RAM/IOPS, utilizacion pico/promedio, dependencias), validar lo que el cliente dice contra datos. Herramientas: Application Discovery Service, Migration Evaluator (TCO), AWS Transform"},
+      {id:"ca-waves",label:"Los 3 tipos de metadata (origen/destino/wave) + plan de olas. Apps con dependencias migran en la misma ola"},
+      {id:"ca-cutover",label:"Cutover y rollback: big-bang vs por fases, dual-run/parallel-run, DNS/TTL para el switch, plan de rollback. El cliente SIEMPRE pregunta cuanto downtime"},
+      {id:"ca-dbmig",label:"Migracion de BD homogenea vs heterogenea (SQL Server->PostgreSQL = 80% del esfuerzo por stored procs/tipos custom/licenciamiento). DMS (datos) + SCT (schema); trampa Heroku sin CDC"},
+      {id:"ca-paas",label:"Migracion desde PaaS (Replit/Vercel/Heroku/Supabase/Firebase): el codigo no es el problema, lo son los servicios implicitos (runtime, DB integrada, auth, secretos) y la trampa #1: el ESTADO en filesystem local que se pierde al contenerizar"},
+      {id:"ca-landingzone",label:"Landing zone y multi-cuenta: Organizations, Control Tower, SCPs, IAM Identity Center. Sin esto no hay donde aterrizar la migracion"},
+      {id:"ca-iam",label:"IAM a fondo (no 'seguridad en capas' vago): roles, trust policies, cross-account, least privilege. Una carga migrada sin su IAM role no arranca",dup:"S7/S14"},
+      {id:"ca-redes",label:"Redes: VPC/CIDR (mal elegido = casi irreversible), subnets/NAT; Peering vs Transit Gateway vs PrivateLink; VPN vs Direct Connect; VPC Endpoints (el olvido #1, que el trafico a S3/Bedrock no salga a internet)",dup:"S2/S7"},
+      {id:"ca-borde",label:"Borde: Route 53 (DNS) + CloudFront (CDN) + ACM (TLS) + WAF/Shield. Toda migracion desde PaaS los toca (hoy usan el dominio de la plataforma)"},
+      {id:"ca-dr",label:"Resiliencia: RTO/RPO definen TODO el costo de DR. 4 estrategias: Backup&Restore -> Pilot Light -> Warm Standby -> Multi-Site Active/Active. Multi-AZ != Multi-Region"},
+      {id:"ca-computo",label:"Eleccion de computo: EC2/Fargate/EKS/Lambda/App Runner (descontinuado para nuevos). Mapeo NO 1:1 ciego",dup:"S6/S7"},
+      {id:"ca-eventos",label:"Cron, colas, workers y eventos: EventBridge Scheduler (cron), SQS (cola), SNS (fan-out), EventBridge (eventos), worker en Fargate/Lambda. Una app con jobs background necesita su equivalente o no funciona migrada"},
+      {id:"ca-db",label:"Eleccion de BD (criterios practicos, no CAP academico): ACID (RDS/Aurora) vs clave-valor (DynamoDB) vs cache (ElastiCache). La disponibilidad elige la familia, no el tamano. Replicas y lag",dup:"S7"},
+      {id:"ca-s2s",label:"Comunicacion service-to-service y dependencias externas: como se autentican los microservicios entre si (IAM role, no red abierta); terceros = punto de fallo que no controlas (timeout/retry/circuit breaker/rate limit)"},
+      {id:"ca-contenedores",label:"Contenedores: contenedor vs imagen vs VM, Dockerfile multi-stage, ECR, orquestacion. Base para entender el stack de casi todo cliente moderno",dup:"S6"},
+      {id:"ca-ia-fund",label:"IA - fundamentos: chatbot vs workflow vs AGENTE (loop Thought->Action->Observation, ReAct), tool use/function calling, bounded autonomy, comportamiento estocastico. No inflar el frente IA si solo es un chat",dup:"S16"},
+      {id:"ca-ia-memoria",label:"IA - memoria y estado del agente: corto plazo (conversacion) vs largo plazo (entre sesiones), session isolation. Es el COSTO OCULTO #1 (lecturas de BD); en salud es PHI"},
+      {id:"ca-ia-rag",label:"IA - RAG: ingesta->chunking->embeddings->vector store->retrieval->rerank->grounding. Vector store: S3 Vectors (GA, hasta 90% mas barato), OpenSearch Serverless (piso 2 OCU), Aurora pgvector",dup:"S16"},
+      {id:"ca-ia-seg",label:"IA - seguridad e identidad del agente: prompt injection, guardrails (denied topics, PII redaction, grounding), least privilege para tools, human-in-the-loop por reversibilidad, identidad DOBLE (usuario Cognito + agente AgentCore Identity)",dup:"S16"},
+      {id:"ca-ia-prod",label:"IA - productivizacion: streaming vs async (timeout 29s de API GW rompe el chat largo), observabilidad del razonamiento (trace + tokens + costo/conversacion), model evaluation, limite de pasos del loop, throttling downstream de Bedrock"},
+      {id:"ca-ia-agentcore",label:"IA - AgentCore (domina 5): Runtime, Gateway, Identity, Memory, Observability (resto en una linea). Frameworks solo reconocer: LangGraph, CrewAI, Strands (AutoGen en maintenance -> Microsoft Agent Framework). Migrar agente = BYO container + retarget de modelo + externalizar estado"},
+    ],
+    resources:[
+      {type:"Referencia",name:"Tu currículum completo: _referencias/curriculum-arquitecto-preventa.md (5 capas + 10 no negociables)",url:"https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"},
+      {type:"Oficial",name:"AWS Prescriptive Guidance: las 7 Rs y Portfolio Assessment",url:"https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-general-strategy/"},
+      {type:"Whitepaper",name:"Amazon VPC Connectivity Options (Peering/TGW/PrivateLink/VPN/DX)",url:"https://docs.aws.amazon.com/whitepapers/latest/aws-vpc-connectivity-options/introduction.html"},
+      {type:"Whitepaper",name:"Disaster Recovery of Workloads on AWS (las 4 estrategias, RTO/RPO)",url:"https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-workloads-on-aws.html"},
+      {type:"Oficial",name:"AWS Well-Architected: Agentic AI Lens (jun-2026)",url:"https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentic-ai-lens.html"},
+      {type:"Canonico",name:"The Twelve-Factor App (estado, config, procesos desechables)",url:"https://12factor.net"},
+      {type:"Oficial",name:"AWS Builders' Library (idempotencia, timeouts, colas, reintentos)",url:"https://aws.amazon.com/builders-library/"},
+    ],
+    deliverable:"No tiene practica de laboratorio: es tu mapa de referencia como arquitecto. Objetivo: ante cualquier caso de cliente, recorrer mentalmente estos conceptos y detectar donde se rompe el diseno (de ahi sale la pregunta quirurgica). Dominar los 10 no negociables del curriculum. Los temas 'ya en SX' se profundizan en esa fase del roadmap." },
+
   { id:"dva-c02", stage:"S0", name:"AWS Developer Associate (DVA-C02)", area:"Certificacion AWS", weeks:6,
     goal:"Aprobar la certificacion AWS Certified Developer Associate. Es la prioridad actual: mientras esta cert este activa, el roadmap DevOps queda en pausa. El examen valida tu capacidad de construir, desplegar, asegurar y debuggear aplicaciones en AWS. 65 preguntas, 130 min, 720/1000 para aprobar.",
     topics:[
@@ -559,7 +602,7 @@ function render() {
           ${ph.topics.map(t => `
             <label class="topic-row">
               <input type="checkbox" data-topic="${t.id}" ${progress[t.id] ? "checked" : ""}>
-              <span class="topic-text ${progress[t.id] ? 'done' : ''}">${t.label}</span>
+              <span class="topic-text ${progress[t.id] ? 'done' : ''}${t.dup ? ' dup' : ''}">${t.label}${t.dup ? ` <span class="dup-tag">ya en ${t.dup}</span>` : ''}</span>
             </label>`).join("")}
         </div>
         <h3 class="section-label">recursos</h3>
